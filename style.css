@@ -15,7 +15,7 @@ header { background: var(--verde); color: #fff; position: fixed; width: 100%; to
 .menu-btn { display: none; background: none; border: 0; color: #fff; font-size: 1.6rem; cursor: pointer; }
 
 .hero { min-height: 100vh; position: relative; display: flex; align-items: center; justify-content: center; text-align: center; color: #fff; padding: 90px 0 40px; overflow: hidden; background: var(--verde-escuro); }
-.hero-bg { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.2s ease; }
+.hero-bg { position: absolute; inset: 0; background-size: cover; background-position: center top; opacity: 0; transition: opacity 1.2s ease; }
 .hero-bg.ativo { opacity: 1; }
 .hero::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.55); }
 .hero-content { position: relative; z-index: 1; }
@@ -69,3 +69,9 @@ footer { background: var(--verde-escuro); color: #fff; text-align: center; paddi
   .nav-links.aberto { display: flex; }
   .nav-links a { display: block; padding: 4px 0; font-size: 1rem; }
 }
+
+.pastores { text-align: center; }
+.subtitulo { margin: 35px 0 16px; color: var(--verde); }
+.pastores .cards-grid { display: flex; flex-wrap: wrap; justify-content: center; }
+.casal { width: 420px; max-width: 100%; padding: 14px 14px 22px; }
+.casal img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 14px; }

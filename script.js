@@ -1,12 +1,13 @@
 // ===== PREENCHA AQUI =====
 const CONFIG = {
-    script: '',   // URL do Apps Script (termina em /exec): aniversariantes e fotos
-    email: '',    // e-mail da igreja
-    tiktok: '',   // link do TikTok
+    script: 'https://script.google.com/macros/s/AKfycbynWTgRgKQUpMkKZzVmmdRXHCGpieaaxmExQhJVuirpTXeIEfcinAs0xQUGtuVqB7ubWQ/exec',   // URL do Apps Script (termina em /exec): fotos do Drive
+    email: 'midiapedregal1@gmail.com',
+    tiktok: 'https://www.tiktok.com/@adeg.pedregal.1',
+    aniversariantesCsv: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRMcbzxSRR-V0YpbIqep7yF5mlctQuxPCVFj2mpJtZ5S47hvHwlVhAwEtrYeFX7Eg/pub?gid=109254565&single=true&output=csv', // link CSV publicado da aba de aniversariantes
     buscaMapa: 'ADEG Pedregal 1, Novo Gama - GO'  // troque pelo endereço completo
 };
 const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRMcbzxSRR-V0YpbIqep7yF5mlctQuxPCVFj2mpJtZ5S47hvHwlVhAwEtrYeFX7Eg/pub?output=csv';
-// Fotos de reserva, usadas se o Drive não carregar
+// Fotos usadas enquanto o Drive não estiver ligado
 const fotosLocais = [1, 2, 3, 4, 5, 6].map(n => `img/foto${n}.JPG`);
 // =========================
 
@@ -33,8 +34,7 @@ let fotos = fotosLocais;
 let indice = 0, camada = 0;
 const camadas = document.querySelectorAll('.hero-bg');
 function trocarFundo() {
-    const url = fotos[indice % fotos.length];
-    indice++;
+    const url = fotos[indice++ % fotos.length];
     const img = new Image();
     img.onload = () => {
         camada = 1 - camada;
@@ -72,25 +72,31 @@ fetch(csvUrl)
     })
     .catch(() => mostrar('dynamic-events', [], 'Não foi possível carregar os eventos agora.'));
 
-// --- Aniversariantes e fotos do Drive ---
-const mes = new Intl.DateTimeFormat('pt-BR', { month: 'long', timeZone: 'America/Sao_Paulo' }).format(new Date());
-document.getElementById('titulo-aniv').textContent = 'Aniversariantes de ' + mes[0].toUpperCase() + mes.slice(1);
-
-if (CONFIG.script) {
-    fetch(CONFIG.script).then(r => r.json()).then(d => {
-        mostrar('lista-aniv', d.aniversariantes.map(p => {
-            const c = el('div', '', 'birth-card');
-            const dia = p.dia ? String(p.dia).padStart(2, '0') + '/' + String(p.mes).padStart(2, '0') : '';
-            c.append(el('h3', p.nome), el('span', p.grupo, 'dept'), el('span', dia, 'date'));
-            return c;
-        }), 'Nenhum aniversariante cadastrado neste mês.');
-        if (d.fotos.length) {
-            fotos = d.fotos.map(id => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w1600`);
-            indice = 0;
-        }
-    }).catch(() => mostrar('lista-aniv', [], 'Não foi possível carregar agora.'));
+// --- Aniversariantes (E4 até G11: data, nome, conjunto) ---
+if (CONFIG.aniversariantesCsv) {
+    fetch(CONFIG.aniversariantesCsv)
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(texto => {
+            const cards = lerCsv(texto).slice(3, 11).filter(l => l[5]).slice(0, 5).map(l => {
+                const c = el('div', '', 'birth-card');
+                c.append(el('h3', l[5]), el('span', l[6], 'dept'), el('span', l[4], 'date'));
+                return c;
+            });
+            mostrar('lista-aniv', cards, 'Nenhum aniversariante cadastrado.');
+        })
+        .catch(() => mostrar('lista-aniv', [], 'Não foi possível carregar agora.'));
 } else {
     mostrar('lista-aniv', [], 'Em breve.');
+}
+
+// --- Fotos do Drive ---
+if (CONFIG.script) {
+    fetch(CONFIG.script).then(r => r.json()).then(d => {
+        if (!d.fotos.length) return;
+        fotos = d.fotos.map(id => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w1600`);
+        indice = 0;
+        trocarFundo();
+    }).catch(e => console.error('Fotos do Drive:', e));
 }
 
 // --- Redes sociais ---
@@ -101,10 +107,7 @@ if (CONFIG.script) {
 ].forEach(r => {
     const card = el(r.url ? 'a' : 'div', '', 'card');
     if (r.url) { card.href = r.url; card.target = '_blank'; card.rel = 'noopener'; }
-    const foto = el('img', '', 'avatar');
-    foto.src = 'img/perfil.jpg';
-    foto.alt = '';
-    card.append(foto, el('i', '', 'fa-brands ' + r.icone), el('h3', r.nome), el('p', r.url ? 'Seguir' : 'Em breve'));
+    card.append(el('i', '', 'fa-brands ' + r.icone), el('h3', r.nome), el('p', r.url ? 'Seguir' : 'Em breve'));
     document.getElementById('lista-redes').append(card);
 });
 
